@@ -1,14 +1,7 @@
 # weather-service
 
-Учебный **асинхронный** веб-сервис на **FastAPI**: избранные локации, синхронизация текущей погоды через **Open-Meteo** (без API-ключа), правила алертов по температуре и «уведомления» в виде записей в БД.
+**Асинхронный** веб-сервис на **FastAPI**: избранные локации, синхронизация текущей погоды через **Open-Meteo**, правила алертов по температуре и «уведомления» в виде записей в БД.
 
-## Возможности
-
-- Регистрация и вход, **JWT Bearer** для защищённых маршрутов.
-- **SQLite** + **SQLAlchemy 2 async** (`aiosqlite`), ≥3 связанные сущности: пользователь → локации → снимки погоды; правила алертов → события уведомлений.
-- **CRUD** для локаций и правил алертов, история снимков, список уведомлений и отметка прочитанным.
-- Интеграция с внешним HTTP API (Open-Meteo), в тестах подменяется моком.
-- Обработка ошибок валидации в едином JSON-формате.
 
 ## Требования
 
@@ -16,15 +9,6 @@
 - [uv](https://docs.astral.sh/uv/) для зависимостей
 - Docker / Docker Compose (опционально)
 
-## Быстрый старт (локально)
-
-```bash
-cp env.example .env
-# Отредактируйте .env: обязательно SECRET_KEY и при необходимости DATABASE_URL
-
-uv sync --all-groups
-uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
 
 Документация OpenAPI: <http://127.0.0.1:8000/docs>
 
@@ -47,6 +31,8 @@ docker compose up --build
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Время жизни токена |
 | `DATABASE_URL` | URL async SQLite, например `sqlite+aiosqlite:///./weather.db` |
 | `WEATHER_API_BASE_URL` | Базовый URL API (по умолчанию Open-Meteo) |
+| `ADMIN_EMAIL` | Email администратора; вместе с `ADMIN_PASSWORD` включает сидирование при старте |
+| `ADMIN_PASSWORD` | Пароль администратора для сидирования; не коммитьте в git реальный пароль |
 
 ## API (префикс `/api/v1`)
 
@@ -57,19 +43,19 @@ docker compose up --build
 | GET | `/users/me` | Текущий пользователь (Bearer) |
 | GET | `/locations` | Список локаций |
 | POST | `/locations` | Создать локацию |
-| GET | `/locations/{id}` | Одна локация |
-| PATCH | `/locations/{id}` | Обновить |
-| DELETE | `/locations/{id}` | Удалить |
-| POST | `/locations/{id}/sync` | Запрос погоды во внешнее API + запись снимка + проверка алертов |
-| GET | `/locations/{id}/readings` | История снимков (`limit`, `offset`) |
+| GET | `/locations/{id}` | Инфа о локации |
+| PATCH | `/locations/{id}` | Обновить локацию |
+| DELETE | `/locations/{id}` | Удалить локацию |
+| POST | `/locations/{id}/sync` | Запрос погоды во внешнее API + запись погоды + проверка алертов |
+| GET | `/locations/{id}/readings` | История погоды (`limit`, `offset`) |
 | GET | `/alert-rules` | Список правил |
 | POST | `/alert-rules` | Создать правило (нужен `min_temp_c` и/или `max_temp_c`) |
-| GET | `/alert-rules/{id}` | Одно правило |
-| PATCH | `/alert-rules/{id}` | Обновить |
-| DELETE | `/alert-rules/{id}` | Удалить |
+| GET | `/alert-rules/{id}` | Инфа о правиле |
+| PATCH | `/alert-rules/{id}` | Обновить правило |
+| DELETE | `/alert-rules/{id}` | Удалить правило |
 | GET | `/notifications` | События (`unread_only=true` опционально) |
 | PATCH | `/notifications/{id}/read` | Отметить прочитанным |
-| GET | `/health` | Проверка живости (без префикса `/api/v1`) |
+| GET | `/health` | Проверка работоспособности (без префикса `/api/v1`) |
 
 Пример входа:
 
@@ -97,9 +83,3 @@ uv run pylint app      # конфигурация в pyproject.toml
 - `app/integrations/weather_client.py` — клиент Open-Meteo.
 - `app/services/` — синк погоды и срабатывание алертов.
 - `app/api/v1/` — роутеры.
-
-## Примечания
-
-- Таблицы создаются при старте (`create_all`). Для продакшена обычно используют миграции (Alembic).
-- Пароли хранятся как bcrypt-хеш.
-- Внешний API в тестах не вызывается: используется `httpx.MockTransport` через подмену зависимости `get_weather_client`.
