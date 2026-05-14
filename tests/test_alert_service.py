@@ -13,6 +13,8 @@ from app.services import alert_service
 async def test_alert_max_threshold(monkeypatch):
     monkeypatch.setenv("SECRET_KEY", "x" * 32)
     monkeypatch.setenv("DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+    monkeypatch.setenv("ADMIN_EMAIL", "")
+    monkeypatch.setenv("ADMIN_PASSWORD", "")
     from app.core.config import clear_settings_cache
 
     clear_settings_cache()

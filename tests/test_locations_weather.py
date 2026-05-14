@@ -61,6 +61,8 @@ def test_sync_triggers_alert(
     monkeypatch.setenv("JWT_ALGORITHM", "HS256")
     monkeypatch.setenv("ACCESS_TOKEN_EXPIRE_MINUTES", "120")
     monkeypatch.setenv("WEATHER_API_BASE_URL", "https://api.test")
+    monkeypatch.setenv("ADMIN_EMAIL", "")
+    monkeypatch.setenv("ADMIN_PASSWORD", "")
     clear_settings_cache()
     reset_engine_sync()
 
