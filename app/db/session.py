@@ -42,12 +42,18 @@ def get_engine() -> AsyncEngine:
     return _engine
 
 
-async def get_session() -> AsyncGenerator[AsyncSession, None]:
-    """Dependency: yield async DB session."""
+def get_session_factory() -> async_sessionmaker[AsyncSession]:
+    """Return async session factory (initializes engine if needed)."""
     if _session_factory is None:
         init_engine()
     assert _session_factory is not None
-    async with _session_factory() as session:
+    return _session_factory
+
+
+async def get_session() -> AsyncGenerator[AsyncSession, None]:
+    """Dependency: yield async DB session."""
+    factory = get_session_factory()
+    async with factory() as session:
         yield session
 
 
